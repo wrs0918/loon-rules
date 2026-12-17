@@ -1,6 +1,8 @@
 # NAME: YouTube
-# TOTAL: 182
+# TOTAL: 184
 
+DOMAIN,jnn-pa.googleapis.com
+DOMAIN-SUFFIX,widevine.com
 DOMAIN-SUFFIX,ggpht.cn
 DOMAIN-SUFFIX,ggpht.com
 DOMAIN-SUFFIX,googlevideo.com

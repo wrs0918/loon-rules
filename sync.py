@@ -475,7 +475,11 @@ def build_all() -> None:
     write_list(AI_DIR / "AI-Common.list", "AI Common (Copilot & Overseas AI)", ai_common_rules)
 
     # 3. Social Media
-    write_list(RULES_DIR / "Telegram.list", "Telegram", fetch_lines(UPSTREAM["telegram"]))
+    telegram_extra = [
+        "IP-CIDR,91.105.192.0/23,no-resolve",
+        "IP-CIDR,185.76.151.0/24,no-resolve",
+    ]
+    write_list(RULES_DIR / "Telegram.list", "Telegram", telegram_extra + fetch_lines(UPSTREAM["telegram"]))
     write_list(RULES_DIR / "Twitter.list", "Twitter / X", fetch_lines(UPSTREAM["twitter"]))
     social_rules = []
     for u in UPSTREAM["social"]:
@@ -483,7 +487,11 @@ def build_all() -> None:
     write_list(RULES_DIR / "Social.list", "Social Media Combined", social_rules)
 
     # 4. Streaming Media
-    write_list(RULES_DIR / "YouTube.list", "YouTube", fetch_lines(UPSTREAM["youtube"]))
+    youtube_extra = [
+        "DOMAIN,jnn-pa.googleapis.com",
+        "DOMAIN-SUFFIX,widevine.com",
+    ]
+    write_list(RULES_DIR / "YouTube.list", "YouTube", youtube_extra + fetch_lines(UPSTREAM["youtube"]))
     write_list(RULES_DIR / "Netflix.list", "Netflix", fetch_lines(UPSTREAM["netflix"]))
     write_list(RULES_DIR / "Disney.list", "Disney+", fetch_lines(UPSTREAM["disney"]))
     write_list(RULES_DIR / "GlobalMedia.list", "Global Media", fetch_lines(UPSTREAM["global_media"]))

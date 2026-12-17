@@ -1,6 +1,8 @@
 # NAME: Telegram
-# TOTAL: 42
+# TOTAL: 44
 
+IP-CIDR,91.105.192.0/23,no-resolve
+IP-CIDR,185.76.151.0/24,no-resolve
 DOMAIN,api.imem.app
 DOMAIN,api.swiftgram.app
 DOMAIN-SUFFIX,cdn-telegram.org
