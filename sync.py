@@ -221,6 +221,18 @@ JAV_STUDIO_DOMAINS = [
 ]
 
 # 5. 全局基础代理补充
+ANTIGRAVITY_RULES = [
+    "DOMAIN-SUFFIX,antigravity.google",
+    "DOMAIN-SUFFIX,antigravity-unleash.goog",
+    "DOMAIN-SUFFIX,cloudcode-pa.googleapis.com",
+    "DOMAIN-SUFFIX,daily-cloudcode-pa.googleapis.com",
+    "DOMAIN-SUFFIX,aicode.googleapis.com",
+    "DOMAIN-SUFFIX,businessaicode.googleapis.com",
+    "DOMAIN-SUFFIX,clientaicode.googleapis.com",
+    "DOMAIN-SUFFIX,jetski-webchannel.googleapis.com",
+    "DOMAIN-SUFFIX,antigravity.googleapis.com",
+]
+
 GLOBAL_PROXY_EXTRA_DOMAINS = [
     "githubusercontent.com",
     "challenges.cloudflare.com",
@@ -256,6 +268,7 @@ ALL_PROXY_OVERRIDES = (
     | set(JAV_STUDIO_DOMAINS)
     | set(GLOBAL_PROXY_EXTRA_DOMAINS)
     | domain_set_from_rules(REX_PROXY_RULES)
+    | domain_set_from_rules(ANTIGRAVITY_RULES)
 )
 ALL_DIRECT_OVERRIDES = (
     set(REX_DIRECT_DOMAINS)
@@ -400,7 +413,11 @@ def build_all() -> None:
     ]
     write_list(AI_DIR / "Claude.list", "Claude (Cleaned)", claude_extra + claude_up)
 
-    gemini_up = [r for r in fetch_lines(UPSTREAM["gemini"]) if not is_ai_polluted(r)]
+    antigravity_domains = domain_set_from_rules(ANTIGRAVITY_RULES)
+    gemini_up = [
+        r for r in fetch_lines(UPSTREAM["gemini"])
+        if not is_ai_polluted(r) and not matches_any_domain(extract_target(r)[1], antigravity_domains)
+    ]
     gemini_extra = [
         "DOMAIN,ai.google.dev",
         "DOMAIN,aistudio.google.com",
@@ -411,7 +428,6 @@ def build_all() -> None:
         "DOMAIN,geller-pa.googleapis.com",
         "DOMAIN,proactivebackend-pa.googleapis.com",
         "DOMAIN,robinfrontend-pa.googleapis.com",
-        "DOMAIN-SUFFIX,cloudcode-pa.googleapis.com",
         "DOMAIN-SUFFIX,gemini.google.com",
         "DOMAIN-SUFFIX,gemini.google",
         "DOMAIN-SUFFIX,notebooklm.google.com",
@@ -420,7 +436,8 @@ def build_all() -> None:
         "DOMAIN-SUFFIX,deepmind.google",
         "DOMAIN-SUFFIX,bard.google.com",
     ]
-    write_list(AI_DIR / "Gemini.list", "Gemini & Antigravity (Cleaned)", gemini_extra + gemini_up)
+    write_list(AI_DIR / "Gemini.list", "Gemini Web / AI Studio / API (Cleaned)", gemini_extra + gemini_up)
+    write_list(AI_DIR / "Antigravity.list", "Antigravity (Google Cloud Code & Agent IDE)", ANTIGRAVITY_RULES)
 
     muse_rules = [
         "DOMAIN-SUFFIX,muse.ai",
