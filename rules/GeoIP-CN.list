@@ -1,4 +1,4 @@
-# NAME: GeoIP-CN
+# NAME: GeoIP-CN (No-Resolve)
 # TOTAL: 1
 
-GEOIP,CN,DIRECT
+GEOIP,CN,DIRECT,no-resolve

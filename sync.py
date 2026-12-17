@@ -55,6 +55,8 @@ UPSTREAM = {
     "google": f"{BM7}/Google/Google.list",
     "pt": f"{BM7}/PrivateTracker/PrivateTracker.list",
     "china": f"{BM7}/China/China_All_No_Resolve.list",
+    "loon_cn_domain": "https://raw.githubusercontent.com/Loon0x00/LoonLiteRules/main/direct/ChinaDomian.list",
+    "loon_wechat": "https://raw.githubusercontent.com/Loon0x00/LoonLiteRules/main/direct/WeChat.list",
     "proxy": [
         f"{BM7}/GitHub/GitHub.list",
         f"{BM7}/Proxy/Proxy_All_No_Resolve.list",
@@ -514,16 +516,26 @@ def build_all() -> None:
             proxy_rules.append(r)
     write_list(RULES_DIR / "Proxy.list", "Global Proxy (Cleaned)", proxy_rules)
 
-    # 9. Pure China Core Direct (WeChat whitelist + China core + CF HKG Anycast CIDR, excluding all Proxy overrides)
-    direct_rules = [f"DOMAIN,{d}" for d in sorted(ADS_WHITELIST_DOMAINS)]
-    for r in fetch_lines(UPSTREAM["china"]):
-        _, val = extract_target(r)
-        if matches_any_domain(val, ALL_PROXY_OVERRIDES):
-            continue
-        direct_rules.append(r)
+    # 9. Pure China Core Direct (WeChat whitelist + China core + LoonLiteRules + ZSpace + CF HKG Anycast CIDR, excluding all Proxy overrides)
+    direct_rules = [
+        "DOMAIN-SUFFIX,zspace.link",
+    ] + [f"DOMAIN,{d}" for d in sorted(ADS_WHITELIST_DOMAINS)]
+    for key in ("china", "loon_cn_domain", "loon_wechat"):
+        for r in fetch_lines(UPSTREAM[key]):
+            _, val = extract_target(r)
+            if matches_any_domain(val, ALL_PROXY_OVERRIDES):
+                continue
+            direct_rules.append(r)
     clean_direct = compress_and_dedup(direct_rules, strip_ip_cidr=True)
     clean_direct.insert(0, "IP-CIDR,162.159.128.0/18,no-resolve")
     write_list(RULES_DIR / "ChinaMax.list", "China Core Direct (Cleaned)", clean_direct)
+
+    # 10. GeoIP-CN (No-Resolve to prevent blocking mainland DNS on unknown overseas domains)
+    (RULES_DIR / "GeoIP-CN.list").write_text(
+        "# NAME: GeoIP-CN (No-Resolve)\n# TOTAL: 1\n\nGEOIP,CN,DIRECT,no-resolve\n",
+        encoding="utf-8",
+    )
+    print("Wrote rules/GeoIP-CN.list (1 rules)")
 
 
 if __name__ == "__main__":
