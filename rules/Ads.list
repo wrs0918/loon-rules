@@ -1,5 +1,5 @@
 # NAME: Ads & DoH Block (Cleaned)
-# TOTAL: 981
+# TOTAL: 985
 
 DOMAIN,chrome.cloudflare-dns.com
 DOMAIN,maplocatesdksnapshot.d.meituan.net
@@ -10,6 +10,11 @@ DOMAIN,noresponse.audiences.me
 DOMAIN,status-ipv6.jpush.cn
 DOMAIN-SUFFIX,jddebug.com
 DOMAIN-SUFFIX,tiorb.com
+DOMAIN-SUFFIX,mcdn.bilivideo.cn
+DOMAIN-SUFFIX,mcdn.bilivideo.com
+DOMAIN-SUFFIX,mcdn.bilivideo.net
+DOMAIN-SUFFIX,pcdn.bilivideo.com
+DOMAIN-SUFFIX,szbdyd.com
 IP-CIDR,111.20.26.186/32,no-resolve
 IP-CIDR,112.84.130.73/32,no-resolve
 IP-CIDR,116.142.251.100/32,no-resolve
@@ -806,7 +811,6 @@ DOMAIN,supply.inmobicdn.net
 DOMAIN,sv-video.play.aiseet.atianqi.com
 DOMAIN,syh-imp.cdnjtzy.com
 DOMAIN,syh.zybang.com
-DOMAIN,szbdyd.com
 DOMAIN,t-adx.52qumao.com
 DOMAIN,t-dsp.pinduoduo.com
 DOMAIN,t.applovin.com

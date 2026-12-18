@@ -1,7 +1,6 @@
 # NAME: China Core Direct (Cleaned)
-# TOTAL: 4054
+# TOTAL: 4053
 
-IP-CIDR,162.159.128.0/18,no-resolve
 DOMAIN-SUFFIX,zspace.link
 DOMAIN,analytics.strava.com
 DOMAIN,blzddist1-a.akamaihd.net

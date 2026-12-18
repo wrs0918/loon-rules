@@ -1,0 +1,33 @@
+# NAME: PicACG / Bika Comic (All Routes & Image CDNs)
+# TOTAL: 30
+
+DOMAIN-SUFFIX,picacomic.com
+DOMAIN-SUFFIX,picacomiccn.com
+DOMAIN-SUFFIX,picacomic.xyz
+DOMAIN-SUFFIX,pica-id.com
+DOMAIN-SUFFIX,manhuabika.com
+DOMAIN-SUFFIX,picawiki.xyz
+DOMAIN-SUFFIX,wikawika.xyz
+DOMAIN-SUFFIX,tipatipa.xyz
+DOMAIN-SUFFIX,bikaa.xyz
+DOMAIN-SUFFIX,bikacdn.com
+DOMAIN-SUFFIX,bikaios.xyz
+DOMAIN-SUFFIX,bikawebapp.com
+DOMAIN-SUFFIX,macapi1.com
+DOMAIN-SUFFIX,macapi2.com
+DOMAIN-SUFFIX,macapi3.top
+DOMAIN-SUFFIX,go2778.com
+DOMAIN-SUFFIX,part26.art
+DOMAIN-SUFFIX,part26.click
+DOMAIN-SUFFIX,part26.help
+DOMAIN-SUFFIX,part26.sbs
+DOMAIN-SUFFIX,part26.top
+DOMAIN-SUFFIX,acbbb.com
+DOMAIN-SUFFIX,diwodiwo.xyz
+DOMAIN-SUFFIX,boorp.xyz
+DOMAIN-SUFFIX,kakaboost.com
+DOMAIN,cloudflare-dns.com
+DOMAIN,dns.google
+DOMAIN,dns.google.com
+IP-CIDR,68.183.234.72/32,no-resolve
+IP-CIDR,104.19.53.76/32,no-resolve

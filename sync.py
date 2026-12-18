@@ -220,6 +220,55 @@ JAV_STUDIO_DOMAINS = [
     "theporndb.net",
 ]
 
+# 4.6. 哔咔漫画 (PicACG) 全路线、图床与内置线路探测 DoH（独立输出至 rules/PicACG.list）
+PICACG_RULES = [
+    # 官方主站、API 与核心图床 (picaapi / storage1 / storage-b / s3 / img)
+    "DOMAIN-SUFFIX,picacomic.com",
+    "DOMAIN-SUFFIX,picacomiccn.com",
+    "DOMAIN-SUFFIX,picacomic.xyz",
+    "DOMAIN-SUFFIX,pica-id.com",
+    # 官方网页版、导航、Wiki 与推荐服务
+    "DOMAIN-SUFFIX,manhuabika.com",
+    "DOMAIN-SUFFIX,picawiki.xyz",
+    "DOMAIN-SUFFIX,wikawika.xyz",
+    "DOMAIN-SUFFIX,tipatipa.xyz",
+    "DOMAIN-SUFFIX,bikaa.xyz",
+    "DOMAIN-SUFFIX,bikacdn.com",
+    "DOMAIN-SUFFIX,bikaios.xyz",
+    "DOMAIN-SUFFIX,bikawebapp.com",
+    "DOMAIN-SUFFIX,macapi1.com",
+    "DOMAIN-SUFFIX,macapi2.com",
+    "DOMAIN-SUFFIX,macapi3.top",
+    # 分流 1~6 反代与衍生图床 (go2778 / part26 / acbbb)
+    "DOMAIN-SUFFIX,go2778.com",
+    "DOMAIN-SUFFIX,part26.art",
+    "DOMAIN-SUFFIX,part26.click",
+    "DOMAIN-SUFFIX,part26.help",
+    "DOMAIN-SUFFIX,part26.sbs",
+    "DOMAIN-SUFFIX,part26.top",
+    "DOMAIN-SUFFIX,acbbb.com",
+    # 历史分类图床与媒体（注：pica-ad-api.diwodiwo.xyz 在更高优先级的 Ads.list 中继续保持广告拦截）
+    "DOMAIN-SUFFIX,diwodiwo.xyz",
+    "DOMAIN-SUFFIX,boorp.xyz",
+    "DOMAIN-SUFFIX,kakaboost.com",
+    # 客户端内置线路探测 DoH（走代理远端无污染解析；chrome.cloudflare-dns.com 仍在 Ads.list 拦截）
+    "DOMAIN,cloudflare-dns.com",
+    "DOMAIN,dns.google",
+    "DOMAIN,dns.google.com",
+    # 经典客户端 /init 初始化与分流 IP
+    "IP-CIDR,68.183.234.72/32,no-resolve",
+    "IP-CIDR,104.19.53.76/32,no-resolve",
+]
+
+# 4.7. Bilibili PCDN / MCDN 低速边缘节点（入 Ads.list 0ms DNS 秒拒，并从 ChinaMedia.list 剔除）
+BILIBILI_PCDN_DOMAINS = {
+    "mcdn.bilivideo.cn",
+    "mcdn.bilivideo.com",
+    "mcdn.bilivideo.net",
+    "pcdn.bilivideo.com",
+    "szbdyd.com",
+}
+
 # 5. 全局基础代理补充
 ANTIGRAVITY_RULES = [
     "DOMAIN-SUFFIX,antigravity.google",
@@ -269,6 +318,7 @@ ALL_PROXY_OVERRIDES = (
     | set(GLOBAL_PROXY_EXTRA_DOMAINS)
     | domain_set_from_rules(REX_PROXY_RULES)
     | domain_set_from_rules(ANTIGRAVITY_RULES)
+    | domain_set_from_rules(PICACG_RULES)
 )
 ALL_DIRECT_OVERRIDES = (
     set(REX_DIRECT_DOMAINS)
@@ -385,7 +435,7 @@ def build_all() -> None:
         "DOMAIN,status-ipv6.jpush.cn",
         "DOMAIN-SUFFIX,jddebug.com",
         "DOMAIN-SUFFIX,tiorb.com",
-    ]
+    ] + [f"DOMAIN-SUFFIX,{d}" for d in sorted(BILIBILI_PCDN_DOMAINS)]
     write_list(RULES_DIR / "Ads.list", "Ads & DoH Block (Cleaned)", ads_extra + ads_up)
 
     # 2. AI Lists (rules/ai/)
@@ -497,8 +547,13 @@ def build_all() -> None:
     write_list(RULES_DIR / "GlobalMedia.list", "Global Media", fetch_lines(UPSTREAM["global_media"]))
     cn_media_rules = []
     for u in UPSTREAM["china_media"]:
-        cn_media_rules.extend(fetch_lines(u))
+        for r in fetch_lines(u):
+            _, val = extract_target(r)
+            if matches_any_domain(val, BILIBILI_PCDN_DOMAINS):
+                continue
+            cn_media_rules.append(r)
     write_list(RULES_DIR / "ChinaMedia.list", "China Media Combined", cn_media_rules)
+    write_list(RULES_DIR / "PicACG.list", "PicACG / Bika Comic (All Routes & Image CDNs)", PICACG_RULES)
 
     # 5. Rex Player (rules/rex/)
     rex_direct_rules = [f"DOMAIN-SUFFIX,{d}" for d in REX_DIRECT_DOMAINS]
@@ -541,7 +596,7 @@ def build_all() -> None:
             proxy_rules.append(r)
     write_list(RULES_DIR / "Proxy.list", "Global Proxy (Cleaned)", proxy_rules)
 
-    # 9. Pure China Core Direct (WeChat whitelist + China core + LoonLiteRules + ZSpace + CF HKG Anycast CIDR, excluding all Proxy overrides)
+    # 9. Pure China Core Direct (WeChat whitelist + China core + LoonLiteRules + ZSpace, excluding all Proxy overrides)
     direct_rules = [
         "DOMAIN-SUFFIX,zspace.link",
     ] + [f"DOMAIN,{d}" for d in sorted(ADS_WHITELIST_DOMAINS)]
@@ -552,7 +607,6 @@ def build_all() -> None:
                 continue
             direct_rules.append(r)
     clean_direct = compress_and_dedup(direct_rules, strip_ip_cidr=True)
-    clean_direct.insert(0, "IP-CIDR,162.159.128.0/18,no-resolve")
     write_list(RULES_DIR / "ChinaMax.list", "China Core Direct (Cleaned)", clean_direct)
 
     # 10. GeoIP-CN (No-Resolve to prevent blocking mainland DNS on unknown overseas domains)
