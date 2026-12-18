@@ -1,5 +1,5 @@
-# NAME: Ads & DoH Block (Cleaned)
-# TOTAL: 985
+# NAME: Ads & DoH & Bilibili PCDN Block (Loon Native)
+# TOTAL: 986
 
 DOMAIN,chrome.cloudflare-dns.com
 DOMAIN,maplocatesdksnapshot.d.meituan.net
@@ -8,6 +8,7 @@ DOMAIN,metrics-picture.d.meituan.net
 DOMAIN,al-log.d.meituan.net
 DOMAIN,noresponse.audiences.me
 DOMAIN,status-ipv6.jpush.cn
+DOMAIN,sealine.youku.com
 DOMAIN-SUFFIX,jddebug.com
 DOMAIN-SUFFIX,tiorb.com
 DOMAIN-SUFFIX,mcdn.bilivideo.cn

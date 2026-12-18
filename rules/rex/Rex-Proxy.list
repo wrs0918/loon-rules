@@ -1,5 +1,5 @@
-# NAME: Rex Proxy (VOD APIs & Overseas Modules)
-# TOTAL: 30
+# NAME: Rex Proxy (VOD APIs & Workers)
+# TOTAL: 9
 
 DOMAIN-SUFFIX,changzhang.tv
 DOMAIN-SUFFIX,apibdzy.com
@@ -8,26 +8,5 @@ DOMAIN-SUFFIX,jyzyapi.com
 DOMAIN-SUFFIX,bfzyapi.com
 DOMAIN-SUFFIX,ffzyapi.com
 DOMAIN-SUFFIX,mdzyapi.com
-DOMAIN-SUFFIX,jable.tv
-DOMAIN-SUFFIX,missav.media
-DOMAIN-SUFFIX,missav.ws
-DOMAIN-SUFFIX,missav.fans
-DOMAIN-KEYWORD,surrit
-DOMAIN-SUFFIX,mrstcdn.store
-DOMAIN-SUFFIX,mushroomtrack.com
-DOMAIN-SUFFIX,dmm.co.jp
-DOMAIN-SUFFIX,javtrailers.com
-DOMAIN-SUFFIX,mgstage.com
-DOMAIN-SUFFIX,pornhub.com
-DOMAIN-SUFFIX,phncdn.com
-DOMAIN-SUFFIX,xhamster.com
-DOMAIN-SUFFIX,xhcdn.com
-DOMAIN-SUFFIX,xvideos.com
-DOMAIN-SUFFIX,xvideos-cdn.com
-DOMAIN-SUFFIX,eporner.com
-DOMAIN-SUFFIX,sb-cd.com
-DOMAIN-SUFFIX,wowxxx.to
-DOMAIN-SUFFIX,fpvcdn.com
-DOMAIN-SUFFIX,ahcdn.com
 DOMAIN-SUFFIX,workers.dev
 DOMAIN-SUFFIX,wsrv.nl
