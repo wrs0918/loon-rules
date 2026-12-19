@@ -1,4 +1,4 @@
-# NAME: GeoIP-CN (No-Resolve)
+# NAME: GeoIP-CN (Resolve Unlisted Domestic Domains)
 # TOTAL: 1
 
-GEOIP,CN,DIRECT,no-resolve
+GEOIP,CN

@@ -312,6 +312,68 @@ GLOBAL_PROXY_EXTRA_DOMAINS = [
     "challenges.cloudflare.com",
 ]
 
+# 5.5. 高频现代国内直连补充（AI / 播客 / NAS / 办公 / 网盘 / 前端镜像，控制 ChinaMax 体积适配 iOS NE）
+CHINA_EXTRA_DIRECT_DOMAINS = [
+    # 国内 AI 与大模型
+    "deepseek.com",
+    "doubao.com",
+    "kimi.com",
+    "moonshot.cn",
+    "volcengine.com",
+    "volces.com",
+    "volccdn.com",
+    "bytedance.com",
+    "byteimg.com",
+    "bytescm.com",
+    "ibytedtos.com",
+    "minimax.chat",
+    "minimaxi.com",
+    "zhipuai.cn",
+    "bigmodel.cn",
+    "baichuan-ai.com",
+    "stepfun.com",
+    "siliconflow.cn",
+    "modelscope.cn",
+    "coze.cn",
+    "trae.com.cn",
+    "wenxiaobai.com",
+    "tongyi.com",
+    "qianwen.com",
+    # 播客、NAS 与私有云
+    "xiaoyuzhoufm.com",
+    "xyzcdn.net",
+    "fnnas.com",
+    "fnos.net",
+    "zspace.cn",
+    # 办公协作与网盘
+    "feishu.cn",
+    "feishucdn.com",
+    "dingtalk.com",
+    "alipan.com",
+    "aliyundrive.com",
+    "123pan.com",
+    "123pan.cn",
+    "123684.com",
+    "123865.com",
+    "123912.com",
+    "quark.cn",
+    "uc.cn",
+    "115.com",
+    "115cdn.com",
+    "anxia.com",
+    "kdocs.cn",
+    "wpscdn.cn",
+    "wps.cn",
+    "yuque.com",
+    "flomoapp.com",
+    "cubox.pro",
+    "wolai.com",
+    "flowus.cn",
+    # 国内镜像与 CDN
+    "npmmirror.com",
+    "bootcdn.net",
+]
+
 # 6. Slow / Surge-only / Android-only rule types stripped globally for Loon Remote Rules
 SKIP_RULE_TYPES = {
     "IP-CIDR6",
@@ -708,10 +770,13 @@ def build_all() -> None:
         proxy_rules.append(r)
     write_list(RULES_DIR / "Proxy.list", "Global Proxy (Cleaned)", proxy_rules)
 
-    # 10. Pure China Core Direct (WeChat whitelist + China core + LoonLiteRules + ZSpace, excluding all Proxy overrides)
+    # 10. Pure China Core Direct (WeChat whitelist + extra modern CN + China core + LoonLiteRules + ZSpace, excluding all Proxy overrides)
     direct_rules = [
         "DOMAIN-SUFFIX,zspace.link",
     ] + [f"DOMAIN,{d}" for d in sorted(ADS_WHITELIST_DOMAINS)]
+    for d in CHINA_EXTRA_DIRECT_DOMAINS:
+        if not matches_any_domain(d, ALL_PROXY_OVERRIDES):
+            direct_rules.append(f"DOMAIN-SUFFIX,{d}")
     for key in ("china", "loon_cn_domain", "loon_wechat"):
         for r in fetch_multi(UPSTREAM[key]):
             _, val = extract_target(r)
@@ -720,9 +785,9 @@ def build_all() -> None:
             direct_rules.append(r)
     write_list(RULES_DIR / "ChinaMax.list", "China Core Direct (Cleaned)", direct_rules, strip_ip_cidr=True)
 
-    # 11. GeoIP-CN (Must remain 4-field `GEOIP,CN,DIRECT,no-resolve` so Loon sets noResolve=1)
+    # 11. GeoIP-CN (Resolve unlisted domains so domestic sites under Fake-IP don't leak to FINAL proxy)
     (RULES_DIR / "GeoIP-CN.list").write_text(
-        "# NAME: GeoIP-CN (No-Resolve)\n# TOTAL: 1\n\nGEOIP,CN,DIRECT,no-resolve\n",
+        "# NAME: GeoIP-CN (Resolve Unlisted Domestic Domains)\n# TOTAL: 1\n\nGEOIP,CN\n",
         encoding="utf-8",
     )
     print("Wrote rules/GeoIP-CN.list (1 rules)")
