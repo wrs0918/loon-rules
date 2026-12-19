@@ -1,5 +1,5 @@
 # NAME: Ads & DoH & Bilibili PCDN Block (Loon Native)
-# TOTAL: 986
+# TOTAL: 988
 
 DOMAIN,chrome.cloudflare-dns.com
 DOMAIN,maplocatesdksnapshot.d.meituan.net
@@ -11,6 +11,8 @@ DOMAIN,status-ipv6.jpush.cn
 DOMAIN,sealine.youku.com
 DOMAIN-SUFFIX,jddebug.com
 DOMAIN-SUFFIX,tiorb.com
+DOMAIN,fides-pol.apple.com
+DOMAIN,websitereview.corp.apple.com
 DOMAIN-SUFFIX,mcdn.bilivideo.cn
 DOMAIN-SUFFIX,mcdn.bilivideo.com
 DOMAIN-SUFFIX,mcdn.bilivideo.net

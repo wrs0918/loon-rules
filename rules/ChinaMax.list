@@ -1,5 +1,5 @@
 # NAME: China Core Direct (Cleaned)
-# TOTAL: 4075
+# TOTAL: 4081
 
 DOMAIN-SUFFIX,zspace.link
 DOMAIN-SUFFIX,deepseek.com
@@ -40,6 +40,12 @@ DOMAIN-SUFFIX,cubox.pro
 DOMAIN-SUFFIX,wolai.com
 DOMAIN-SUFFIX,npmmirror.com
 DOMAIN-SUFFIX,bootcdn.net
+DOMAIN-SUFFIX,wxlivecdn.com
+DOMAIN-SUFFIX,zenithspace.net
+DOMAIN-SUFFIX,zj96596.com
+DOMAIN-SUFFIX,wmzfylgdsz.com
+DOMAIN-SUFFIX,deepseeksvc.com
+DOMAIN-SUFFIX,volcengineapi.com
 DOMAIN-SUFFIX,cn
 DOMAIN-SUFFIX,ms
 DOMAIN-KEYWORD,tmall.com

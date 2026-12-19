@@ -1,10 +1,9 @@
-# NAME: Apple
-# TOTAL: 1576
+# NAME: Apple CN Core Direct (Overseas Stripped)
+# TOTAL: 1572
 
 DOMAIN-KEYWORD,apple-support.akadns.net
 DOMAIN-KEYWORD,apple.com.akadns.net
 DOMAIN-KEYWORD,apple.com.edgekey.net
-DOMAIN-KEYWORD,buy.itunes.apple.com
 DOMAIN-KEYWORD,smp-device
 DOMAIN-KEYWORD,testflight
 DOMAIN-KEYWORD,icloud.com.akadns.net
@@ -167,7 +166,6 @@ DOMAIN-SUFFIX,apple.com.sv
 DOMAIN-SUFFIX,apple.com.tr
 DOMAIN-SUFFIX,apple.com.tw
 DOMAIN-SUFFIX,apple.com.uy
-DOMAIN-SUFFIX,apple.comscoreresearch.com
 DOMAIN-SUFFIX,apple.cz
 DOMAIN-SUFFIX,apple.de
 DOMAIN-SUFFIX,apple.dk
@@ -194,7 +192,6 @@ DOMAIN-SUFFIX,apple.me
 DOMAIN-SUFFIX,apple.my
 DOMAIN-SUFFIX,apple.net
 DOMAIN-SUFFIX,apple.net.gr
-DOMAIN-SUFFIX,apple.news
 DOMAIN-SUFFIX,apple.nl
 DOMAIN-SUFFIX,apple.no
 DOMAIN-SUFFIX,apple.pk
@@ -420,7 +417,6 @@ DOMAIN-SUFFIX,applfe.com
 DOMAIN-SUFFIX,applle.com
 DOMAIN-SUFFIX,applw.com
 DOMAIN-SUFFIX,appmediagroup.com
-DOMAIN-SUFFIX,appsto.re
 DOMAIN-SUFFIX,appstore.co.id
 DOMAIN-SUFFIX,appstore.com
 DOMAIN-SUFFIX,appstore.hk

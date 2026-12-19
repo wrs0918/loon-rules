@@ -1,7 +1,9 @@
 # NAME: Global Proxy (Cleaned)
-# TOTAL: 7005
+# TOTAL: 7006
 
 DOMAIN-SUFFIX,githubusercontent.com
+DOMAIN-SUFFIX,1password.com
+DOMAIN-SUFFIX,1passwordservices.com
 DOMAIN-SUFFIX,atom.io
 DOMAIN-SUFFIX,dependabot.com
 DOMAIN-SUFFIX,ghcr.io
@@ -200,7 +202,6 @@ DOMAIN-SUFFIX,1eew.com
 DOMAIN-SUFFIX,1lib.sk
 DOMAIN-SUFFIX,1mobile.com
 DOMAIN-SUFFIX,1mobile.tw
-DOMAIN-SUFFIX,1password.com
 DOMAIN-SUFFIX,1point3acres.com
 DOMAIN-SUFFIX,1pondo.tv
 DOMAIN-SUFFIX,2-hand.info

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build, sanitize, and Trie-compress ALL Loon native rule-sets into wrs0918/surge-rules.
+Build, sanitize, and Trie-compress ALL Loon native rule-sets into wrs0918/loon-rules.
 
 Architecture:
 - 100% Loon-native upstream sources (blackmatrix7/rule/Loon, AWAvenue-Loon.module, Loon0x00/LoonLiteRules).
@@ -60,6 +60,7 @@ UPSTREAM = {
         f"{BM7_LOON}/Apple/Apple.list",
         f"{BM7_LOON}/Apple/Apple_Domain.list",
     ],
+    "apple_proxy": f"{BM7_LOON}/AppleProxy/AppleProxy.list",
     "microsoft": f"{BM7_LOON}/Microsoft/Microsoft.list",
     "google": f"{BM7_LOON}/Google/Google.list",
     "pt": f"{BM7_LOON}/PrivateTracker/PrivateTracker.list",
@@ -310,6 +311,31 @@ ANTIGRAVITY_RULES = [
 GLOBAL_PROXY_EXTRA_DOMAINS = [
     "githubusercontent.com",
     "challenges.cloudflare.com",
+    "1password.com",
+    "1passwordservices.com",
+]
+
+# 5.1. Apple 外区服务（Apple Intelligence / Siri / App Store / TestFlight / TV+ / Private Relay）
+APPLE_PROXY_EXCLUDE = {
+    "cdn-apple.com",
+    "digicert.com",
+    "apple-dns.net",
+}
+APPLE_PROXY_EXTRA = [
+    "DOMAIN,guzzoni.apple.com",
+    "DOMAIN-SUFFIX,smoot.apple.com",
+    "DOMAIN,apple-relay.cloudflare.com",
+    "DOMAIN,apple-relay.fastly-edge.com",
+    "DOMAIN,cp4.cloudflare.com",
+    "DOMAIN,tv.apple.com",
+    "DOMAIN,buy.itunes.apple.com",
+    "DOMAIN,amp-api.apps.apple.com",
+    "DOMAIN,amp-api-edge.apps.apple.com",
+    "DOMAIN,amp-api-updates.apps.apple.com",
+    "DOMAIN,api.apps.apple.com",
+    "DOMAIN,api-edge.apps.apple.com",
+    "DOMAIN,beta.itunes.apple.com",
+    "DOMAIN,testflight.apple.com",
 ]
 
 # 5.5. 高频现代国内直连补充（AI / 播客 / NAS / 办公 / 网盘 / 前端镜像，控制 ChinaMax 体积适配 iOS NE）
@@ -372,6 +398,13 @@ CHINA_EXTRA_DIRECT_DOMAINS = [
     # 国内镜像与 CDN
     "npmmirror.com",
     "bootcdn.net",
+    # 实测日志高频未收录国内域名（2026-12-19 补齐）
+    "wxlivecdn.com",
+    "zenithspace.net",
+    "zj96596.com",
+    "wmzfylgdsz.com",
+    "deepseeksvc.com",
+    "volcengineapi.com",
 ]
 
 # 6. Slow / Surge-only / Android-only rule types stripped globally for Loon Remote Rules
@@ -386,12 +419,9 @@ SKIP_RULE_TYPES = {
 }
 
 OBSOLETE_FILES = [
-    AI_DIR / "OpenAI.list",
-    AI_DIR / "Claude.list",
-    AI_DIR / "Gemini.list",
+    AI_DIR / "AI.list",
     AI_DIR / "Muse.list",
     AI_DIR / "AI-Common.list",
-    RULES_DIR / "Telegram.list",
     RULES_DIR / "Twitter.list",
     RULES_DIR / "Netflix.list",
     RULES_DIR / "Disney.list",
@@ -592,22 +622,16 @@ def build_all() -> None:
         "DOMAIN,sealine.youku.com",
         "DOMAIN-SUFFIX,jddebug.com",
         "DOMAIN-SUFFIX,tiorb.com",
+        # 实测隧道日志无效重试域名（2026-12-19 降噪）
+        "DOMAIN,fides-pol.apple.com",
+        "DOMAIN,websitereview.corp.apple.com",
     ] + [f"DOMAIN-SUFFIX,{d}" for d in sorted(BILIBILI_PCDN_DOMAINS)]
     write_list(RULES_DIR / "Ads.list", "Ads & DoH & Bilibili PCDN Block (Loon Native)", ads_extra + ads_up)
 
-    # 2. AI Lists (Antigravity standalone + AI 5-in-1 merged for 智能助理)
+    # 2. AI Lists (strictly split by region/risk policy: Antigravity / Claude / OpenAI+Codex / Gemini & AI)
     antigravity_domains = domain_set_from_rules(ANTIGRAVITY_RULES)
     write_list(AI_DIR / "Antigravity.list", "Antigravity (Google Cloud Code & Agent IDE)", ANTIGRAVITY_RULES)
 
-    openai_up = [r for r in fetch_multi(UPSTREAM["openai"]) if not is_ai_polluted(r)]
-    openai_extra = [
-        "DOMAIN-SUFFIX,chatgpt.com",
-        "DOMAIN-SUFFIX,openai.com",
-        "DOMAIN-SUFFIX,oaistatic.com",
-        "DOMAIN-SUFFIX,oaiusercontent.com",
-        "DOMAIN-SUFFIX,sora.com",
-        "DOMAIN-SUFFIX,chat.com",
-    ]
     claude_up = [r for r in fetch_multi(UPSTREAM["claude"]) if not is_ai_polluted(r)]
     claude_extra = [
         "DOMAIN-SUFFIX,anthropic.com",
@@ -619,9 +643,29 @@ def build_all() -> None:
         "DOMAIN-SUFFIX,claudemcpcontent.com",
         "IP-CIDR,160.79.104.0/21,no-resolve",
     ]
+    claude_rules = claude_extra + claude_up
+    claude_domains = domain_set_from_rules(claude_rules)
+    write_list(AI_DIR / "Claude.list", "Claude / Anthropic (Strict US/Residential)", claude_rules)
+
+    openai_up = [r for r in fetch_multi(UPSTREAM["openai"]) if not is_ai_polluted(r)]
+    openai_extra = [
+        "DOMAIN-SUFFIX,chatgpt.com",
+        "DOMAIN-SUFFIX,openai.com",
+        "DOMAIN-SUFFIX,oaistatic.com",
+        "DOMAIN-SUFFIX,oaiusercontent.com",
+        "DOMAIN-SUFFIX,sora.com",
+        "DOMAIN-SUFFIX,chat.com",
+        "DOMAIN-SUFFIX,githubcopilot.com",
+        "DOMAIN,copilot.github.com",
+    ]
+    openai_rules = openai_extra + openai_up
+    openai_domains = domain_set_from_rules(openai_rules)
+    write_list(AI_DIR / "OpenAI.list", "OpenAI / ChatGPT / Codex / GitHub Copilot", openai_rules)
+
+    excluded_from_gemini = antigravity_domains | claude_domains | openai_domains
     gemini_up = [
         r for r in fetch_multi(UPSTREAM["gemini"])
-        if not is_ai_polluted(r) and not matches_any_domain(extract_target(r)[1], antigravity_domains)
+        if not is_ai_polluted(r) and not matches_any_domain(extract_target(r)[1], excluded_from_gemini)
     ]
     gemini_extra = [
         "DOMAIN,ai.google.dev",
@@ -671,33 +715,31 @@ def build_all() -> None:
         "DOMAIN-SUFFIX,jasper.ai",
         "DOMAIN-SUFFIX,x.ai",
         "DOMAIN-SUFFIX,grok.com",
+        "DOMAIN-SUFFIX,nousresearch.com",
     ]
-    ai_merged = (
-        openai_extra + openai_up
-        + claude_extra + claude_up
-        + gemini_extra + gemini_up
-        + muse_rules
-        + ai_common_rules
-    )
-    write_list(AI_DIR / "AI.list", "AI Services Combined (OpenAI / Claude / Gemini / Muse / Common)", ai_merged)
+    gemini_ai_rules = [
+        r for r in (gemini_extra + gemini_up + muse_rules + ai_common_rules)
+        if not matches_any_domain(extract_target(r)[1], excluded_from_gemini)
+    ]
+    write_list(AI_DIR / "Gemini.list", "Gemini & General AI (No HK)", gemini_ai_rules)
 
-    # 3. Social Media Combined (Telegram + Twitter/X + FB + IG + Discord + Reddit + Threads)
+    # 3. Telegram (standalone) & Social Media (X / FB / IG / Discord / Reddit / Threads)
     telegram_extra = [
         "IP-CIDR,91.105.192.0/23,no-resolve",
         "IP-CIDR,185.76.151.0/24,no-resolve",
     ]
+    write_list(RULES_DIR / "Telegram.list", "Telegram", telegram_extra + fetch_multi(UPSTREAM["telegram"]))
+
     social_extra = [
         "DOMAIN-SUFFIX,threads.net",
         "DOMAIN-SUFFIX,threads.com",
     ]
     social_rules = (
-        telegram_extra
-        + fetch_multi(UPSTREAM["telegram"])
-        + fetch_multi(UPSTREAM["twitter"])
+        fetch_multi(UPSTREAM["twitter"])
         + fetch_multi(UPSTREAM["social"])
         + social_extra
     )
-    write_list(RULES_DIR / "Social.list", "Social Media Combined (TG / X / FB / IG / Discord / Reddit / Threads)", social_rules)
+    write_list(RULES_DIR / "Social.list", "Social Media (X / FB / IG / Discord / Reddit / Threads)", social_rules)
 
     # 4. AV & Japanese Geo-Locked Covers (strictly separated from GlobalMedia)
     jav_rules = [f"DOMAIN-SUFFIX,{d}" for d in JAV_JP_DOMAINS]
@@ -756,7 +798,22 @@ def build_all() -> None:
         if not matches_any_domain(extract_target(r)[1], steam_cn_domains)
     ]
     write_list(RULES_DIR / "Game.list", "Game Platforms Combined (SteamCN Stripped)", game_rules)
-    write_list(RULES_DIR / "Apple.list", "Apple", fetch_multi(UPSTREAM["apple"]))
+
+    # Apple Dual-Track: Apple-Proxy.list (overseas services) vs Apple.list (CN core direct)
+    apple_proxy_raw = APPLE_PROXY_EXTRA + [
+        r for r in fetch_multi(UPSTREAM["apple_proxy"])
+        if extract_target(r)[1] not in APPLE_PROXY_EXCLUDE
+    ]
+    apple_proxy_clean = compress_and_dedup(apple_proxy_raw)
+    apple_proxy_domains = domain_set_from_rules(apple_proxy_clean)
+    write_list(RULES_DIR / "Apple-Proxy.list", "Apple Overseas (App Store / AI / Siri / TV+ / TestFlight / Private Relay)", apple_proxy_clean)
+
+    apple_cn_rules = [
+        r for r in fetch_multi(UPSTREAM["apple"])
+        if not matches_any_domain(extract_target(r)[1], apple_proxy_domains)
+    ]
+    write_list(RULES_DIR / "Apple.list", "Apple CN Core Direct (Overseas Stripped)", apple_cn_rules)
+
     write_list(RULES_DIR / "Microsoft.list", "Microsoft", fetch_multi(UPSTREAM["microsoft"]))
     write_list(RULES_DIR / "Google.list", "Google", fetch_multi(UPSTREAM["google"]))
 
