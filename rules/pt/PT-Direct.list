@@ -1,11 +1,9 @@
 # NAME: PT Direct (Domestic & Direct-Friendly Trackers)
-# TOTAL: 242
+# TOTAL: 240
 
 DOMAIN-SUFFIX,pttime.org
 DOMAIN-SUFFIX,audiences.me
 DOMAIN-SUFFIX,rainbowisland.co
-DOMAIN-KEYWORD,tracker
-DOMAIN-KEYWORD,announce
 DOMAIN,004430.xyz
 DOMAIN,021912.xyz
 DOMAIN,1337.abcvg.info

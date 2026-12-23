@@ -14,6 +14,7 @@ Architecture:
 
 from __future__ import annotations
 
+import re
 import urllib.request
 from pathlib import Path
 
@@ -157,9 +158,164 @@ PT_DIRECT_EXTRA_RULES = [
     "DOMAIN-SUFFIX,pttime.org",
     "DOMAIN-SUFFIX,audiences.me",
     "DOMAIN-SUFFIX,rainbowisland.co",
-    "DOMAIN-KEYWORD,tracker",
-    "DOMAIN-KEYWORD,announce",
 ]
+
+PT_DIRECT_EXCLUDE_EXACT = {
+    ("DOMAIN-KEYWORD", "tracker"),
+    ("DOMAIN-KEYWORD", "announce"),
+}
+
+# 4.2. 虚拟币交易所主站与专用 KYC（独立输出至 rules/Crypto.list，固定 1x 台湾节点，不含共享 SaaS/CDN/CAPTCHA 与美欧专属分站）
+CRYPTO_RULES = [
+    # Binance (币安主站 / API / CDN / 镜像 / SaaS)
+    "DOMAIN-SUFFIX,binance.cc",
+    "DOMAIN-SUFFIX,binance.cloud",
+    "DOMAIN-SUFFIX,binance.co",
+    "DOMAIN-SUFFIX,binance.com",
+    "DOMAIN-SUFFIX,binance.info",
+    "DOMAIN-SUFFIX,binance.me",
+    "DOMAIN-SUFFIX,binance.net",
+    "DOMAIN-SUFFIX,binance.org",
+    "DOMAIN-SUFFIX,binance.vision",
+    "DOMAIN-SUFFIX,binanceapi.com",
+    "DOMAIN-SUFFIX,binancecnt.com",
+    "DOMAIN-SUFFIX,binancefuture.com",
+    "DOMAIN-SUFFIX,binancezh.be",
+    "DOMAIN-SUFFIX,binancezh.biz",
+    "DOMAIN-SUFFIX,binancezh.cc",
+    "DOMAIN-SUFFIX,binancezh.co",
+    "DOMAIN-SUFFIX,binancezh.com",
+    "DOMAIN-SUFFIX,binancezh.info",
+    "DOMAIN-SUFFIX,binancezh.ink",
+    "DOMAIN-SUFFIX,binancezh.kim",
+    "DOMAIN-SUFFIX,binancezh.link",
+    "DOMAIN-SUFFIX,binancezh.live",
+    "DOMAIN-SUFFIX,binancezh.mobi",
+    "DOMAIN-SUFFIX,binancezh.net",
+    "DOMAIN-SUFFIX,binancezh.pro",
+    "DOMAIN-SUFFIX,binancezh.sh",
+    "DOMAIN-SUFFIX,binancezh.top",
+    "DOMAIN-SUFFIX,bnappzh.co",
+    "DOMAIN-SUFFIX,bnappzh.com",
+    "DOMAIN-SUFFIX,bnappzh.mobi",
+    "DOMAIN-SUFFIX,bnbchain.org",
+    "DOMAIN-SUFFIX,bnbstatic.com",
+    "DOMAIN-SUFFIX,bnbzh.ac",
+    "DOMAIN-SUFFIX,bntrace.com",
+    "DOMAIN-SUFFIX,bsappapi.cc",
+    "DOMAIN-SUFFIX,bsappapi.com",
+    "DOMAIN-SUFFIX,bscdnweb.com",
+    "DOMAIN-SUFFIX,nftstatic.com",
+    "DOMAIN-SUFFIX,poolbinance.com",
+    "DOMAIN-SUFFIX,saasexch.cc",
+    "DOMAIN-SUFFIX,saasexch.co",
+    "DOMAIN-SUFFIX,saasexch.com",
+    "DOMAIN-SUFFIX,saasexch.info",
+    "DOMAIN-SUFFIX,saasexch.io",
+    # Bybit (主站 / V5 API & WS / 备用全局域 & CDN)
+    "DOMAIN,bybit-exchange.github.io",
+    "DOMAIN,bybit.ada.support",
+    "DOMAIN-SUFFIX,byabcde.com",
+    "DOMAIN-SUFFIX,byapis.com",
+    "DOMAIN-SUFFIX,byapps.net",
+    "DOMAIN-SUFFIX,bybdc6.com",
+    "DOMAIN-SUFFIX,bybit-global.com",
+    "DOMAIN-SUFFIX,bybit.biz",
+    "DOMAIN-SUFFIX,bybit.cloud",
+    "DOMAIN-SUFFIX,bybit.com",
+    "DOMAIN-SUFFIX,bybit.org",
+    "DOMAIN-SUFFIX,bybitglobal.com",
+    "DOMAIN-SUFFIX,bycbe.com",
+    "DOMAIN-SUFFIX,bycsi.com",
+    "DOMAIN-SUFFIX,byd3c3.com",
+    "DOMAIN-SUFFIX,bymj.io",
+    "DOMAIN-SUFFIX,bytick.com",
+    # Bitget (主站 / API & WS / CDN / App)
+    "DOMAIN-SUFFIX,bgstatic.com",
+    "DOMAIN-SUFFIX,bitget.com",
+    "DOMAIN-SUFFIX,bitgetapi.com",
+    "DOMAIN-SUFFIX,bitgetapp.com",
+    "DOMAIN-SUFFIX,bitgetimg.com",
+    # OKX (欧易 / 历史域 / 备用 DNS 镜像 / X Layer)
+    "DOMAIN,okx.com.cdn.cloudflare.net",
+    "DOMAIN-SUFFIX,okcoin.com",
+    "DOMAIN-SUFFIX,okex.com",
+    "DOMAIN-SUFFIX,oklink.com",
+    "DOMAIN-SUFFIX,okx-dns.com",
+    "DOMAIN-SUFFIX,okx-dns1.com",
+    "DOMAIN-SUFFIX,okx-dns2.com",
+    "DOMAIN-SUFFIX,okx.ac",
+    "DOMAIN-SUFFIX,okx.cab",
+    "DOMAIN-SUFFIX,okx.com",
+    "DOMAIN-SUFFIX,xlayer.tech",
+    # Gate (Gate.io / API & WS / 静态资源)
+    "DOMAIN-SUFFIX,gate.ac",
+    "DOMAIN-SUFFIX,gate.com",
+    "DOMAIN-SUFFIX,gate.io",
+    "DOMAIN-SUFFIX,gate.tv",
+    "DOMAIN-SUFFIX,gateapi.io",
+    "DOMAIN-SUFFIX,gatedata.org",
+    "DOMAIN-SUFFIX,gateimg.com",
+    "DOMAIN-SUFFIX,gateio.live",
+    "DOMAIN-SUFFIX,gateio.services",
+    "DOMAIN-SUFFIX,gateio.ws",
+    # MEXC (主站 / 备用域 / 安全遥测 / App 分发)
+    "DOMAIN-SUFFIX,mexc.co",
+    "DOMAIN-SUFFIX,mexc.com",
+    "DOMAIN-SUFFIX,mexcsensors.com",
+    "DOMAIN-SUFFIX,mocortech.com",
+    # KuCoin (主站 / 备用域 / 静态资源)
+    "DOMAIN-SUFFIX,kcimg.com",
+    "DOMAIN-SUFFIX,kcsfile.com",
+    "DOMAIN-SUFFIX,kucoin.com",
+    "DOMAIN-SUFFIX,kucoin.plus",
+    # HTX (原 Huobi / 历史域 / 静态资源)
+    "DOMAIN-SUFFIX,hbabit.com",
+    "DOMAIN-SUFFIX,hbfile.net",
+    "DOMAIN-SUFFIX,hbg.com",
+    "DOMAIN-SUFFIX,htx.co.nz",
+    "DOMAIN-SUFFIX,htx.com",
+    "DOMAIN-SUFFIX,huobi.co",
+    "DOMAIN-SUFFIX,huobi.com",
+    "DOMAIN-SUFFIX,huobi.li",
+    "DOMAIN-SUFFIX,huobi.me",
+    "DOMAIN-SUFFIX,huobi.pro",
+    "DOMAIN-SUFFIX,huobi.sc",
+    "DOMAIN-SUFFIX,huobiasia.vip",
+    "DOMAIN-SUFFIX,huobigroup.com",
+    "DOMAIN-SUFFIX,huobipool.com",
+    "DOMAIN-SUFFIX,huobipro.com",
+    "DOMAIN-SUFFIX,huobitoken.com",
+    # Coinbase (主站 / 静态资源)
+    "DOMAIN-SUFFIX,cbstatic.com",
+    "DOMAIN-SUFFIX,coinbase.com",
+    # Kraken (主站 / 备用域 / 静态资源 / 母公司 Payward)
+    "DOMAIN-SUFFIX,kraken.com",
+    "DOMAIN-SUFFIX,kraken.onl",
+    "DOMAIN-SUFFIX,krakenstatic.com",
+    "DOMAIN-SUFFIX,payward.com",
+    # 专用 KYC 身份验证 SaaS（低误伤，避免验证时 IP 与主站漂移）
+    "DOMAIN-SUFFIX,jumio.com",
+    "DOMAIN-SUFFIX,netverify.com",
+    "DOMAIN-SUFFIX,onfido.com",
+    "DOMAIN-SUFFIX,sumsub.com",
+    "DOMAIN-SUFFIX,withpersona.com",
+]
+
+# GlobalMedia.list 精确剔除项（修复 snssdk/akamaized/bstarstatic/apm-misaka 误劫持，释放 Turnstile 与 Anthropic 关键词）
+GLOBAL_MEDIA_EXCLUDE_EXACT = {
+    ("DOMAIN-SUFFIX", "snssdk.com"),
+    ("DOMAIN-SUFFIX", "akamaized.net"),
+    ("DOMAIN-SUFFIX", "bstarstatic.com"),
+    ("DOMAIN", "apm-misaka.biliapi.net"),
+    ("DOMAIN-SUFFIX", "challenges.cloudflare.com"),
+    ("DOMAIN-KEYWORD", "anthropic"),
+    ("DOMAIN-KEYWORD", "claude"),
+    ("DOMAIN-SUFFIX", "anthropic.com"),
+    ("DOMAIN-SUFFIX", "claude.ai"),
+    ("DOMAIN-SUFFIX", "claude.com"),
+    ("DOMAIN-SUFFIX", "claudeusercontent.com"),
+}
 
 # 4.5. 日区强锁封面拼接与日系片商官网（必须走日本节点，输出至 rules/JAV.list，并从 GlobalMedia 剔除）
 JAV_JP_DOMAINS = [
@@ -306,6 +462,7 @@ ANTIGRAVITY_RULES = [
     "DOMAIN-SUFFIX,clientaicode.googleapis.com",
     "DOMAIN-SUFFIX,jetski-webchannel.googleapis.com",
     "DOMAIN-SUFFIX,antigravity.googleapis.com",
+    "DOMAIN-SUFFIX,open-vsx.org",
 ]
 
 GLOBAL_PROXY_EXTRA_DOMAINS = [
@@ -405,7 +562,47 @@ CHINA_EXTRA_DIRECT_DOMAINS = [
     "wmzfylgdsz.com",
     "deepseeksvc.com",
     "volcengineapi.com",
+    # 2026-12-23 审计补齐：释放自 GlobalMedia 误劫持的国内核心域与实测 needs_dns CDN/云/运营商
+    "snssdk.com",
+    "bstarstatic.com",
+    "upos-hz-mirrorakam.akamaized.net",
+    "p-bstarstatic.akamaized.net",
+    "kwaicdn.com",
+    "kwimgs.com",
+    "kwai.net",
+    "myhuaweicloud.com",
+    "cdnhwc1.com",
+    "cdnhwc2.com",
+    "cdnhwczx.com",
+    "bcelive.com",
+    "jomocdn.com",
+    "jomoxc.com",
+    "jcloudcdn.com",
+    "pddugc.com",
+    "migufun.com",
+    "wasu.tv",
+    "mangotv.com",
+    "xhslink.com",
+    "unicom.com",
+    "zhangyu.tv",
 ]
+
+# 国内精确域名与已核实主力 IP-ASN（均带 no-resolve；已排除海外 TikTok/阿里云国际/B站香港 ASN）
+CHINA_EXTRA_DIRECT_RULES = [
+    "DOMAIN,apm-misaka.biliapi.net",
+    "IP-ASN,140943,no-resolve",  # Bilibili 国内主体
+    "IP-ASN,37963,no-resolve",   # 阿里云国内
+    "IP-ASN,132203,no-resolve",  # 腾讯核心网
+    "IP-ASN,133478,no-resolve",  # 腾讯云北京
+    "IP-ASN,139341,no-resolve",  # 微信/QQ CDN ACE
+    "IP-ASN,55967,no-resolve",   # 百度核心网
+    "IP-ASN,55962,no-resolve",   # 快手
+    "IP-ASN,55990,no-resolve",   # 华为云国内数据中心
+]
+
+CHINA_MAX_EXCLUDE_EXACT = {
+    ("DOMAIN-SUFFIX", "ms"),  # 蒙特塞拉特宽泛 TLD，避免误伤海外短域
+}
 
 # 6. Slow / Surge-only / Android-only rule types stripped globally for Loon Remote Rules
 SKIP_RULE_TYPES = {
@@ -453,6 +650,7 @@ ALL_PROXY_OVERRIDES = (
     | domain_set_from_rules(REX_PROXY_RULES)
     | domain_set_from_rules(ANTIGRAVITY_RULES)
     | domain_set_from_rules(PICACG_RULES)
+    | domain_set_from_rules(CRYPTO_RULES)
 )
 BASE_DIRECT_OVERRIDES = (
     set(REX_DIRECT_DOMAINS)
@@ -641,7 +839,10 @@ def build_all() -> None:
         "DOMAIN-SUFFIX,clau.de",
         "DOMAIN-SUFFIX,claudemcpclient.com",
         "DOMAIN-SUFFIX,claudemcpcontent.com",
+        "DOMAIN,anthropic.auth0.com",
+        "DOMAIN,servd-anthropic-website.b-cdn.net",
         "IP-CIDR,160.79.104.0/21,no-resolve",
+        "IP-CIDR,153.61.208.0/20,no-resolve",
     ]
     claude_rules = claude_extra + claude_up
     claude_domains = domain_set_from_rules(claude_rules)
@@ -723,6 +924,9 @@ def build_all() -> None:
     ]
     write_list(AI_DIR / "Gemini.list", "Gemini & General AI (No HK)", gemini_ai_rules)
 
+    # 2.5. Crypto Exchanges (global mainnet + dedicated KYC; fixed 1x TW node)
+    write_list(RULES_DIR / "Crypto.list", "Crypto Exchanges (Global Mainnet + Dedicated KYC)", CRYPTO_RULES)
+
     # 3. Telegram (standalone) & Social Media (X / FB / IG / Discord / Reddit / Threads)
     telegram_extra = [
         "IP-CIDR,91.105.192.0/23,no-resolve",
@@ -761,7 +965,8 @@ def build_all() -> None:
     )
     global_media_clean = [
         r for r in global_media_raw
-        if not matches_any_domain(extract_target(r)[1], av_all_domains)
+        if extract_target(r) not in GLOBAL_MEDIA_EXCLUDE_EXACT
+        and not matches_any_domain(extract_target(r)[1], av_all_domains)
     ]
     write_list(RULES_DIR / "GlobalMedia.list", "Global Media Combined (Netflix / Disney+ / GlobalMedia)", global_media_clean)
 
@@ -786,16 +991,23 @@ def build_all() -> None:
     pt_proxy_set = set(PT_PROXY_DOMAINS)
     pt_direct_rules = list(PT_DIRECT_EXTRA_RULES)
     for r in fetch_multi(UPSTREAM["pt"]):
-        _, val = extract_target(r)
+        rtype, val = extract_target(r)
+        if (rtype, val) in PT_DIRECT_EXCLUDE_EXACT:
+            continue
         if matches_any_domain(val, pt_proxy_set):
             continue
         pt_direct_rules.append(r)
     write_list(PT_DIR / "PT-Direct.list", "PT Direct (Domestic & Direct-Friendly Trackers)", pt_direct_rules, strip_ip_cidr=True)
 
-    # 8. Game Store (SteamCN stripped so downloads go DIRECT above) & Big Tech
+    # 8. Game Store (SteamCN & .cn stripped so downloads/CN storefronts go DIRECT) & Big Tech
+    def is_cn_domain_rule(rule_line: str) -> bool:
+        rtype, val = extract_target(rule_line)
+        return rtype in ("DOMAIN", "DOMAIN-SUFFIX") and val.endswith(".cn")
+
     game_rules = [
         r for r in fetch_multi(UPSTREAM["game"])
         if not matches_any_domain(extract_target(r)[1], steam_cn_domains)
+        and not is_cn_domain_rule(r)
     ]
     write_list(RULES_DIR / "Game.list", "Game Platforms Combined (SteamCN Stripped)", game_rules)
 
@@ -827,20 +1039,29 @@ def build_all() -> None:
         proxy_rules.append(r)
     write_list(RULES_DIR / "Proxy.list", "Global Proxy (Cleaned)", proxy_rules)
 
-    # 10. Pure China Core Direct (WeChat whitelist + extra modern CN + China core + LoonLiteRules + ZSpace, excluding all Proxy overrides)
+    # 10. Pure China Core Direct (WeChat whitelist + extra modern CN + verified CN ASNs + China core + LoonLiteRules + ZSpace)
+    # Upstream IP-CIDR/IP-ASN are stripped to keep list compact; IP-prefix DOMAIN-KEYWORD & broad .ms TLD are stripped.
+    ip_prefix_kw_re = re.compile(r"^\d+\.\d+\.")
     direct_rules = [
         "DOMAIN-SUFFIX,zspace.link",
     ] + [f"DOMAIN,{d}" for d in sorted(ADS_WHITELIST_DOMAINS)]
     for d in CHINA_EXTRA_DIRECT_DOMAINS:
         if not matches_any_domain(d, ALL_PROXY_OVERRIDES):
             direct_rules.append(f"DOMAIN-SUFFIX,{d}")
+    direct_rules.extend(CHINA_EXTRA_DIRECT_RULES)
     for key in ("china", "loon_cn_domain", "loon_wechat"):
         for r in fetch_multi(UPSTREAM[key]):
-            _, val = extract_target(r)
+            rtype, val = extract_target(r)
+            if rtype in ("IP-CIDR", "IP-ASN"):
+                continue
+            if rtype == "DOMAIN-KEYWORD" and ip_prefix_kw_re.match(val):
+                continue
+            if (rtype, val) in CHINA_MAX_EXCLUDE_EXACT:
+                continue
             if matches_any_domain(val, ALL_PROXY_OVERRIDES):
                 continue
             direct_rules.append(r)
-    write_list(RULES_DIR / "ChinaMax.list", "China Core Direct (Cleaned)", direct_rules, strip_ip_cidr=True)
+    write_list(RULES_DIR / "ChinaMax.list", "China Core Direct (Cleaned)", direct_rules, strip_ip_cidr=False)
 
     # 11. GeoIP-CN (Resolve unlisted domains so domestic sites under Fake-IP don't leak to FINAL proxy)
     (RULES_DIR / "GeoIP-CN.list").write_text(

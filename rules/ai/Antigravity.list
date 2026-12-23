@@ -1,5 +1,5 @@
 # NAME: Antigravity (Google Cloud Code & Agent IDE)
-# TOTAL: 9
+# TOTAL: 10
 
 DOMAIN-SUFFIX,antigravity.google
 DOMAIN-SUFFIX,antigravity-unleash.goog
@@ -10,3 +10,4 @@ DOMAIN-SUFFIX,businessaicode.googleapis.com
 DOMAIN-SUFFIX,clientaicode.googleapis.com
 DOMAIN-SUFFIX,jetski-webchannel.googleapis.com
 DOMAIN-SUFFIX,antigravity.googleapis.com
+DOMAIN-SUFFIX,open-vsx.org
