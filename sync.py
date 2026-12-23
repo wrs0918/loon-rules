@@ -165,8 +165,8 @@ PT_DIRECT_EXCLUDE_EXACT = {
     ("DOMAIN-KEYWORD", "announce"),
 }
 
-# 4.2. 虚拟币交易所主站与专用 KYC（独立输出至 rules/Crypto.list，固定 1x 台湾节点，不含共享 SaaS/CDN/CAPTCHA 与美欧专属分站）
-CRYPTO_RULES = [
+# 4.2. 虚拟币交易所按区域合规拆分（TW/KR 合规 -> rules/Crypto-TW.list，SG/TW 合规 -> rules/Crypto-SG.list；配隐藏 fallback 自动故障转移，不含共享 SaaS/CDN/CAPTCHA 与美欧专属分站）
+CRYPTO_TW_RULES = [
     # Binance (币安主站 / API / CDN / 镜像 / SaaS)
     "DOMAIN-SUFFIX,binance.cc",
     "DOMAIN-SUFFIX,binance.cloud",
@@ -230,24 +230,6 @@ CRYPTO_RULES = [
     "DOMAIN-SUFFIX,byd3c3.com",
     "DOMAIN-SUFFIX,bymj.io",
     "DOMAIN-SUFFIX,bytick.com",
-    # Bitget (主站 / API & WS / CDN / App)
-    "DOMAIN-SUFFIX,bgstatic.com",
-    "DOMAIN-SUFFIX,bitget.com",
-    "DOMAIN-SUFFIX,bitgetapi.com",
-    "DOMAIN-SUFFIX,bitgetapp.com",
-    "DOMAIN-SUFFIX,bitgetimg.com",
-    # OKX (欧易 / 历史域 / 备用 DNS 镜像 / X Layer)
-    "DOMAIN,okx.com.cdn.cloudflare.net",
-    "DOMAIN-SUFFIX,okcoin.com",
-    "DOMAIN-SUFFIX,okex.com",
-    "DOMAIN-SUFFIX,oklink.com",
-    "DOMAIN-SUFFIX,okx-dns.com",
-    "DOMAIN-SUFFIX,okx-dns1.com",
-    "DOMAIN-SUFFIX,okx-dns2.com",
-    "DOMAIN-SUFFIX,okx.ac",
-    "DOMAIN-SUFFIX,okx.cab",
-    "DOMAIN-SUFFIX,okx.com",
-    "DOMAIN-SUFFIX,xlayer.tech",
     # Gate (Gate.io / API & WS / 静态资源)
     "DOMAIN-SUFFIX,gate.ac",
     "DOMAIN-SUFFIX,gate.com",
@@ -286,6 +268,33 @@ CRYPTO_RULES = [
     "DOMAIN-SUFFIX,huobipool.com",
     "DOMAIN-SUFFIX,huobipro.com",
     "DOMAIN-SUFFIX,huobitoken.com",
+    # 专用 KYC 身份验证 SaaS（低误伤，避免验证时 IP 与主站漂移）
+    "DOMAIN-SUFFIX,jumio.com",
+    "DOMAIN-SUFFIX,netverify.com",
+    "DOMAIN-SUFFIX,onfido.com",
+    "DOMAIN-SUFFIX,sumsub.com",
+    "DOMAIN-SUFFIX,withpersona.com",
+]
+
+CRYPTO_SG_RULES = [
+    # Bitget (主站 / API & WS / CDN / App)
+    "DOMAIN-SUFFIX,bgstatic.com",
+    "DOMAIN-SUFFIX,bitget.com",
+    "DOMAIN-SUFFIX,bitgetapi.com",
+    "DOMAIN-SUFFIX,bitgetapp.com",
+    "DOMAIN-SUFFIX,bitgetimg.com",
+    # OKX (欧易 / 历史域 / 备用 DNS 镜像 / X Layer)
+    "DOMAIN,okx.com.cdn.cloudflare.net",
+    "DOMAIN-SUFFIX,okcoin.com",
+    "DOMAIN-SUFFIX,okex.com",
+    "DOMAIN-SUFFIX,oklink.com",
+    "DOMAIN-SUFFIX,okx-dns.com",
+    "DOMAIN-SUFFIX,okx-dns1.com",
+    "DOMAIN-SUFFIX,okx-dns2.com",
+    "DOMAIN-SUFFIX,okx.ac",
+    "DOMAIN-SUFFIX,okx.cab",
+    "DOMAIN-SUFFIX,okx.com",
+    "DOMAIN-SUFFIX,xlayer.tech",
     # Coinbase (主站 / 静态资源)
     "DOMAIN-SUFFIX,cbstatic.com",
     "DOMAIN-SUFFIX,coinbase.com",
@@ -294,12 +303,6 @@ CRYPTO_RULES = [
     "DOMAIN-SUFFIX,kraken.onl",
     "DOMAIN-SUFFIX,krakenstatic.com",
     "DOMAIN-SUFFIX,payward.com",
-    # 专用 KYC 身份验证 SaaS（低误伤，避免验证时 IP 与主站漂移）
-    "DOMAIN-SUFFIX,jumio.com",
-    "DOMAIN-SUFFIX,netverify.com",
-    "DOMAIN-SUFFIX,onfido.com",
-    "DOMAIN-SUFFIX,sumsub.com",
-    "DOMAIN-SUFFIX,withpersona.com",
 ]
 
 # GlobalMedia.list 精确剔除项（修复 snssdk/akamaized/bstarstatic/apm-misaka 误劫持，释放 Turnstile 与 Anthropic 关键词）
@@ -657,6 +660,7 @@ OBSOLETE_FILES = [
     RULES_DIR / "Twitter.list",
     RULES_DIR / "Netflix.list",
     RULES_DIR / "Disney.list",
+    RULES_DIR / "Crypto.list",
 ]
 
 
@@ -685,7 +689,8 @@ ALL_PROXY_OVERRIDES = (
     | domain_set_from_rules(REX_PROXY_RULES)
     | domain_set_from_rules(ANTIGRAVITY_RULES)
     | domain_set_from_rules(PICACG_RULES)
-    | domain_set_from_rules(CRYPTO_RULES)
+    | domain_set_from_rules(CRYPTO_TW_RULES)
+    | domain_set_from_rules(CRYPTO_SG_RULES)
 )
 BASE_DIRECT_OVERRIDES = (
     set(REX_DIRECT_DOMAINS)
@@ -971,8 +976,9 @@ def build_all() -> None:
     ]
     write_list(AI_DIR / "Gemini.list", "Gemini & General AI (No HK)", gemini_ai_rules)
 
-    # 2.5. Crypto Exchanges (global mainnet + dedicated KYC; fixed 1x TW node)
-    write_list(RULES_DIR / "Crypto.list", "Crypto Exchanges (Global Mainnet + Dedicated KYC)", CRYPTO_RULES)
+    # 2.5. Crypto Exchanges (split by regional compliance; backed by hidden fallback failover groups)
+    write_list(RULES_DIR / "Crypto-TW.list", "Crypto Exchanges (TW/KR Compliant: Binance/Bybit/Gate/MEXC/KuCoin/HTX + KYC)", CRYPTO_TW_RULES)
+    write_list(RULES_DIR / "Crypto-SG.list", "Crypto Exchanges (SG/TW Compliant: OKX/Bitget/Coinbase/Kraken)", CRYPTO_SG_RULES)
 
     # 3. Telegram (standalone) & Social Media (X / FB / IG / Discord / Reddit / Threads)
     telegram_extra = [

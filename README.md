@@ -22,7 +22,9 @@ Every category is built from a single declarative source of truth with automatic
 - `ai/Gemini.list` — Google Gemini / AI Studio / NotebookLM / DeepMind combined with general overseas AI services (Copilot, Perplexity, Poe, OpenRouter, Groq, Cursor, Windsurf, Mistral, Cohere, Hugging Face, Meta AI, xAI/Grok, etc.; excludes `Antigravity`, `Claude`, `OpenAI`, and shared SaaS/CDN domains)
 
 ### Crypto Exchanges
-- `Crypto.list` — 10 global mainnet exchanges (Binance, Bybit, Bitget, OKX, Gate, MEXC, KuCoin, HTX, Coinbase, Kraken) + dedicated KYC SaaS (`sumsub.com`, `onfido.com`, `jumio.com`, `netverify.com`, `withpersona.com`); excludes shared cloud/SDK/CAPTCHA (`qcloud.com`, `appsflyer.com`, `geetest.com`, `hcaptcha.com`, `challenges.cloudflare.com`), US/EU-only entities (`binance.us`, `bybit.eu`), and all `IP-CIDR`/`IP-ASN`. **Recommended policy: fixed single 1x Taiwan node (do NOT use `url-test`).**
+- `Crypto-TW.list` — Platforms restricted in SG/US/HK/CN (Binance, Bybit, Gate, MEXC, KuCoin, HTX) + dedicated KYC SaaS (`sumsub.com`, `onfido.com`, `jumio.com`, `netverify.com`, `withpersona.com`). **Recommended policy: hidden `fallback` multi-node failover group ordered Taiwan → Korea (do NOT use a single-node SPOF or `url-test` IP jitter).**
+- `Crypto-SG.list` — Platforms compliant & low-latency in SG/TW (Bitget, OKX, Coinbase, Kraken). **Recommended policy: hidden `fallback` multi-node failover group ordered Singapore → Taiwan.**
+- Both exclude shared cloud/SDK/CAPTCHA (`qcloud.com`, `appsflyer.com`, `geetest.com`, `hcaptcha.com`, `challenges.cloudflare.com`), US/EU-only entities (`binance.us`, `bybit.eu`), and all `IP-CIDR`/`IP-ASN`.
 
 ### Social & Streaming
 - `Telegram.list` — Telegram domains and CIDRs (with additional media CIDRs)
@@ -67,7 +69,8 @@ https://raw.githubusercontent.com/wrs0918/loon-rules/main/rules/ai/Antigravity.l
 https://raw.githubusercontent.com/wrs0918/loon-rules/main/rules/ai/Claude.list, policy=Claude, tag=Claude, enabled=true
 https://raw.githubusercontent.com/wrs0918/loon-rules/main/rules/ai/OpenAI.list, policy=OpenAI, tag=OpenAI, enabled=true
 https://raw.githubusercontent.com/wrs0918/loon-rules/main/rules/ai/Gemini.list, policy=Gemini, tag=Gemini, enabled=true
-https://raw.githubusercontent.com/wrs0918/loon-rules/main/rules/Crypto.list, policy=Crypto, tag=Crypto, enabled=true
+https://raw.githubusercontent.com/wrs0918/loon-rules/main/rules/Crypto-TW.list, policy=Crypto-TW-Fallback, tag=Crypto-TW, enabled=true
+https://raw.githubusercontent.com/wrs0918/loon-rules/main/rules/Crypto-SG.list, policy=Crypto-SG-Fallback, tag=Crypto-SG, enabled=true
 https://raw.githubusercontent.com/wrs0918/loon-rules/main/rules/Telegram.list, policy=Telegram, tag=Telegram, enabled=true
 https://raw.githubusercontent.com/wrs0918/loon-rules/main/rules/JAV.list, policy=JP, tag=JAV, enabled=true
 https://raw.githubusercontent.com/wrs0918/loon-rules/main/rules/AV.list, policy=Proxy, tag=AV, enabled=true
@@ -82,7 +85,7 @@ https://raw.githubusercontent.com/wrs0918/loon-rules/main/rules/Proxy.list, poli
 
 > [!IMPORTANT]
 > - **Loon-native red lines**: Only emit Loon-native syntax (no `PROCESS-NAME`, `URL-REGEX`, `USER-AGENT`, `IP-CIDR6`, `OR`/`AND`/`NOT`); every `IP-CIDR`/`IP-ASN` carries `,no-resolve`. Never put `GEOIP,CN` in `[Remote Rule]` (Loon `0.6.0` silently skips it); put `GEOIP,CN,DIRECT` in local `[Rule]` before `FINAL`. Keep `allow-wifi-access = true` in local gateway configs, and do not add Fake-IP QUIC negation rules (`AND,((PROTOCOL,QUIC),(NOT,((GEOIP,CN,no-resolve)))),REJECT`).
-> - **Ordering & region locks**: `AV.list` (non-JP proxy) and `JAV.list` (JP node) before `GlobalMedia.list`; `Crypto.list` before `GlobalMedia.list`/`Proxy.list`; `PT-Proxy.list` before `PT-Direct.list`; `Apple-Proxy.list` before `Apple.list`.
+> - **Ordering & region locks**: `AV.list` (non-JP proxy) and `JAV.list` (JP node) before `GlobalMedia.list`; `Crypto-TW.list`/`Crypto-SG.list` before `GlobalMedia.list`/`Proxy.list`; `PT-Proxy.list` before `PT-Direct.list`; `Apple-Proxy.list` before `Apple.list`.
 > - **Pinning a single remote node on Loon `0.6.0`**: Do **not** reference a bare remote subscription node name directly in `[Proxy Group]` (silently dropped) or `[Remote Rule]` `policy=` (silently falls back with `⚠️`). Wrap the exact node regex in a single-node `[Remote Filter]` and reference that filter from a `select` group.
 > - **Remote reject policy**: Use `policy=REJECT` (rather than `REJECT-NO-DROP`) for `Ads.list` in `[Remote Rule]`. Keep private domains, subscriptions, and MitM credentials strictly in local iCloud config (no custom scripts/tokens in this public repo).
 

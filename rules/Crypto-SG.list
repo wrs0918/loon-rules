@@ -1,0 +1,25 @@
+# NAME: Crypto Exchanges (SG/TW Compliant: OKX/Bitget/Coinbase/Kraken)
+# TOTAL: 22
+
+DOMAIN-SUFFIX,bgstatic.com
+DOMAIN-SUFFIX,bitget.com
+DOMAIN-SUFFIX,bitgetapi.com
+DOMAIN-SUFFIX,bitgetapp.com
+DOMAIN-SUFFIX,bitgetimg.com
+DOMAIN,okx.com.cdn.cloudflare.net
+DOMAIN-SUFFIX,okcoin.com
+DOMAIN-SUFFIX,okex.com
+DOMAIN-SUFFIX,oklink.com
+DOMAIN-SUFFIX,okx-dns.com
+DOMAIN-SUFFIX,okx-dns1.com
+DOMAIN-SUFFIX,okx-dns2.com
+DOMAIN-SUFFIX,okx.ac
+DOMAIN-SUFFIX,okx.cab
+DOMAIN-SUFFIX,okx.com
+DOMAIN-SUFFIX,xlayer.tech
+DOMAIN-SUFFIX,cbstatic.com
+DOMAIN-SUFFIX,coinbase.com
+DOMAIN-SUFFIX,kraken.com
+DOMAIN-SUFFIX,kraken.onl
+DOMAIN-SUFFIX,krakenstatic.com
+DOMAIN-SUFFIX,payward.com
