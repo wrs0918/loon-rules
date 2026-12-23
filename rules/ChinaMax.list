@@ -1,5 +1,5 @@
 # NAME: China Core Direct (Cleaned)
-# TOTAL: 3852
+# TOTAL: 3861
 
 DOMAIN-SUFFIX,zspace.link
 DOMAIN-SUFFIX,deepseek.com
@@ -68,6 +68,10 @@ DOMAIN-SUFFIX,mangotv.com
 DOMAIN-SUFFIX,xhslink.com
 DOMAIN-SUFFIX,unicom.com
 DOMAIN-SUFFIX,zhangyu.tv
+DOMAIN-SUFFIX,bytecdntp.com
+DOMAIN-SUFFIX,byteeffecttos.com
+DOMAIN-SUFFIX,bytemaimg.com
+DOMAIN-SUFFIX,bdxiguavod.com
 IP-ASN,140943,no-resolve
 IP-ASN,37963,no-resolve
 IP-ASN,132203,no-resolve
@@ -76,6 +80,13 @@ IP-ASN,139341,no-resolve
 IP-ASN,55967,no-resolve
 IP-ASN,55962,no-resolve
 IP-ASN,55990,no-resolve
+IP-ASN,133865,no-resolve
+IP-ASN,24429,no-resolve
+IP-ASN,4134,no-resolve
+IP-ASN,4809,no-resolve
+IP-ASN,4837,no-resolve
+IP-ASN,9929,no-resolve
+IP-ASN,9808,no-resolve
 DOMAIN-SUFFIX,cn
 DOMAIN-KEYWORD,tmall.com
 DOMAIN-KEYWORD,alicdn
@@ -2583,7 +2594,6 @@ DOMAIN-SUFFIX,pintu360.com
 DOMAIN-SUFFIX,pipaw.com
 DOMAIN-SUFFIX,pipaw.net
 DOMAIN-SUFFIX,pipix.com
-DOMAIN-SUFFIX,pkoplink.com
 DOMAIN-SUFFIX,pkulaw.com
 DOMAIN-SUFFIX,pmphmooc.com
 DOMAIN-SUFFIX,pn1waq.com
@@ -3477,7 +3487,6 @@ DOMAIN-SUFFIX,xunyou.com
 DOMAIN-SUFFIX,xwbank.com
 DOMAIN-SUFFIX,xxsy.net
 DOMAIN-SUFFIX,xxtmail.com
-DOMAIN-SUFFIX,xycdn.com
 DOMAIN-SUFFIX,xycloud.com
 DOMAIN-SUFFIX,xywy.com
 DOMAIN-SUFFIX,xzking.com

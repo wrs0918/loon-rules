@@ -1,5 +1,5 @@
-# NAME: Ads & DoH & Bilibili PCDN Block (Loon Native)
-# TOTAL: 988
+# NAME: Ads & DoH & PCDN Block (Loon Native)
+# TOTAL: 1000
 
 DOMAIN,chrome.cloudflare-dns.com
 DOMAIN,maplocatesdksnapshot.d.meituan.net
@@ -13,11 +13,28 @@ DOMAIN-SUFFIX,jddebug.com
 DOMAIN-SUFFIX,tiorb.com
 DOMAIN,fides-pol.apple.com
 DOMAIN,websitereview.corp.apple.com
+DOMAIN-SUFFIX,hypercachenode.com
+DOMAIN-SUFFIX,kuiniuca.com
 DOMAIN-SUFFIX,mcdn.bilivideo.cn
 DOMAIN-SUFFIX,mcdn.bilivideo.com
 DOMAIN-SUFFIX,mcdn.bilivideo.net
+DOMAIN-SUFFIX,onethingpcs.com
+DOMAIN-SUFFIX,p2p.qq.com
+DOMAIN-SUFFIX,p2pchunk-hw.douyucdn.cn
+DOMAIN-SUFFIX,p2pchunk-ws.douyucdn.cn
+DOMAIN-SUFFIX,p2plive-ws.douyucdn.cn
+DOMAIN-SUFFIX,p2ptun.qq.com
+DOMAIN-SUFFIX,p2pvod-ws.douyucdn.cn
 DOMAIN-SUFFIX,pcdn.bilivideo.com
+DOMAIN-SUFFIX,pkoplink.com
+DOMAIN-SUFFIX,saxysec.com
+DOMAIN-SUFFIX,stun.douyucdn.cn
+DOMAIN-SUFFIX,stun.hitv.com
+DOMAIN-SUFFIX,stun1.douyucdn.cn
 DOMAIN-SUFFIX,szbdyd.com
+DOMAIN-SUFFIX,uhabo.com
+DOMAIN-SUFFIX,xinqiucc.com
+DOMAIN-SUFFIX,xycdn.com
 IP-CIDR,111.20.26.186/32,no-resolve
 IP-CIDR,112.84.130.73/32,no-resolve
 IP-CIDR,116.142.251.100/32,no-resolve
@@ -696,7 +713,6 @@ DOMAIN,pica-ad-api.diwodiwo.xyz
 DOMAIN,pig.pupuapi.com
 DOMAIN,pin.hpplay.cn
 DOMAIN,pixon.ads-pixiv.net
-DOMAIN,pkoplink.com
 DOMAIN,pl.cp31.ott.cibntv.net
 DOMAIN,plbslog.umeng.com
 DOMAIN,pms.mb.qq.com
@@ -743,7 +759,6 @@ DOMAIN,saad.ms.zhangyue.net
 DOMAIN,saas.hpplay.cn
 DOMAIN,samsung-com.112.2o7.net
 DOMAIN,samsungads.com
-DOMAIN,saxysec.com
 DOMAIN,scs.openspeech.cn
 DOMAIN,sdk-ab-config.qquanquan.com
 DOMAIN,sdk-cache.video.ptqy.gitv.tv
@@ -808,7 +823,6 @@ DOMAIN,statics.woozooo.com
 DOMAIN,stats.wp.com
 DOMAIN,statsigapi.net
 DOMAIN,stg-data.ads.heytapmobi.com
-DOMAIN,stun.hitv.com
 DOMAIN,success.ctobsnssdk.com
 DOMAIN,supply.inmobicdn.net
 DOMAIN,sv-video.play.aiseet.atianqi.com
@@ -887,7 +901,6 @@ DOMAIN,uapi.ads.heytapmobi.com
 DOMAIN,udc.yahoo.com
 DOMAIN,udcm.yahoo.com
 DOMAIN,uedas.qidian.com
-DOMAIN,uhabo.com
 DOMAIN,ulog-sdk.gifshow.com
 DOMAIN,ulogjs.gifshow.com
 DOMAIN,ulogs.umeng.com
@@ -961,7 +974,6 @@ DOMAIN,xiaomi-dtv.m.cn.miaozhen.com
 DOMAIN,xlog.jd.com
 DOMAIN,xlviiirdr.com
 DOMAIN,xlviirdr.com
-DOMAIN,xycdn.com
 DOMAIN,yk-ssp-ad.cp31.ott.cibntv.net
 DOMAIN,yk-ssp.ad.youku.com
 DOMAIN,ykad-data.cp31.ott.cibntv.net

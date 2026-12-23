@@ -442,13 +442,34 @@ PICACG_RULES = [
     "IP-CIDR,104.19.53.76/32,no-resolve",
 ]
 
-# 4.7. Bilibili PCDN / MCDN 低速边缘节点（入 Ads.list 0ms DNS 秒拒，并从 ChinaMedia.list 剔除）
+# 4.7. Bilibili PCDN / MCDN & 已确认国内低质 PCDN 边缘节点（入 Ads.list 0ms DNS 秒拒，并从 ChinaMedia/ChinaMax 剔除）
+# 注：bsccdn.net / jomodns.cn / jdcloudcdn.com / ksyungslb.com 等存在普通 CDN 共用嫌疑，暂不列入拦截
 BILIBILI_PCDN_DOMAINS = {
     "mcdn.bilivideo.cn",
     "mcdn.bilivideo.com",
     "mcdn.bilivideo.net",
     "pcdn.bilivideo.com",
     "szbdyd.com",
+}
+
+EXTRA_PCDN_DOMAINS = {
+    "hypercachenode.com",       # 字节/抖音边缘缓存（实测 fakeIpPool/dnsCaches 命中）
+    "onethingpcs.com",          # 网心云（迅雷 PCDN）
+    "xycdn.com",                # 星域云 PCDN（不误伤丁香园 dxycdn.com）
+    "kuiniuca.com",             # 第三方 PCDN（实测命中）
+    "pkoplink.com",             # 第三方 PCDN（实测命中）
+    "saxysec.com",              # 第三方 PCDN
+    "uhabo.com",                # 第三方 PCDN
+    "xinqiucc.com",             # 第三方 PCDN
+    "p2p.qq.com",               # 腾讯 P2P（实测 punch.p2p.qq.com 命中）
+    "p2ptun.qq.com",            # 腾讯 P2P 打洞
+    "stun.hitv.com",            # 芒果 TV STUN/P2P
+    "stun.douyucdn.cn",         # 斗鱼 STUN/P2P
+    "stun1.douyucdn.cn",
+    "p2pchunk-hw.douyucdn.cn",
+    "p2pchunk-ws.douyucdn.cn",
+    "p2plive-ws.douyucdn.cn",
+    "p2pvod-ws.douyucdn.cn",
 }
 
 # 5. 全局基础代理补充
@@ -585,9 +606,15 @@ CHINA_EXTRA_DIRECT_DOMAINS = [
     "xhslink.com",
     "unicom.com",
     "zhangyu.tv",
+    # 2026-12-23 Phase 3：补字节/抖音国内静态与播放 CDN（剔除已覆盖的 6 条与 B站 5 条及海外 TikTok）
+    "bytecdn.cn",
+    "bytecdntp.com",
+    "byteeffecttos.com",
+    "bytemaimg.com",
+    "bdxiguavod.com",
 ]
 
-# 国内精确域名与已核实主力 IP-ASN（均带 no-resolve；已排除海外 TikTok/阿里云国际/B站香港 ASN）
+# 国内精确域名与已核实主力 IP-ASN（均带 no-resolve；已排除 AS45102 等海外 ASN）
 CHINA_EXTRA_DIRECT_RULES = [
     "DOMAIN,apm-misaka.biliapi.net",
     "IP-ASN,140943,no-resolve",  # Bilibili 国内主体
@@ -598,6 +625,14 @@ CHINA_EXTRA_DIRECT_RULES = [
     "IP-ASN,55967,no-resolve",   # 百度核心网
     "IP-ASN,55962,no-resolve",   # 快手
     "IP-ASN,55990,no-resolve",   # 华为云国内数据中心
+    # 2026-12-23 Phase 3（RIPEstat 逐个核实 announced=True）
+    "IP-ASN,133865,no-resolve",  # Beijing IQIYI Science & Technology Co., Ltd.
+    "IP-ASN,24429,no-resolve",   # Zhejiang Taobao Network Co.,Ltd
+    "IP-ASN,4134,no-resolve",    # CHINANET-BACKBONE（电信骨干）
+    "IP-ASN,4809,no-resolve",    # CHINATELECOM-CORE-WAN-CN2
+    "IP-ASN,4837,no-resolve",    # CHINA169-Backbone（联通骨干）
+    "IP-ASN,9929,no-resolve",    # CUII（联通产业互联网骨干）
+    "IP-ASN,9808,no-resolve",    # CHINAMOBILE-CN（移动骨干）
 ]
 
 CHINA_MAX_EXCLUDE_EXACT = {
@@ -823,8 +858,8 @@ def build_all() -> None:
         # 实测隧道日志无效重试域名（2026-12-19 降噪）
         "DOMAIN,fides-pol.apple.com",
         "DOMAIN,websitereview.corp.apple.com",
-    ] + [f"DOMAIN-SUFFIX,{d}" for d in sorted(BILIBILI_PCDN_DOMAINS)]
-    write_list(RULES_DIR / "Ads.list", "Ads & DoH & Bilibili PCDN Block (Loon Native)", ads_extra + ads_up)
+    ] + [f"DOMAIN-SUFFIX,{d}" for d in sorted(BILIBILI_PCDN_DOMAINS | EXTRA_PCDN_DOMAINS)]
+    write_list(RULES_DIR / "Ads.list", "Ads & DoH & PCDN Block (Loon Native)", ads_extra + ads_up)
 
     # 2. AI Lists (strictly split by region/risk policy: Antigravity / Claude / OpenAI+Codex / Gemini & AI)
     antigravity_domains = domain_set_from_rules(ANTIGRAVITY_RULES)
@@ -839,10 +874,22 @@ def build_all() -> None:
         "DOMAIN-SUFFIX,clau.de",
         "DOMAIN-SUFFIX,claudemcpclient.com",
         "DOMAIN-SUFFIX,claudemcpcontent.com",
+        "DOMAIN-SUFFIX,antspace.dev",
+        "DOMAIN-SUFFIX,claude.app",
+        "DOMAIN-SUFFIX,claude.new",
+        "DOMAIN-SUFFIX,claude.site",
+        "DOMAIN-SUFFIX,claudepages.dev",
+        "DOMAIN-SUFFIX,claudestudio.com",
+        "DOMAIN-SUFFIX,modelcontextprotocol.com",
+        "DOMAIN-SUFFIX,modelcontextprotocol.io",
+        "DOMAIN-SUFFIX,modelcontextprotocol.net",
+        "DOMAIN-SUFFIX,modelcontextprotocol.org",
         "DOMAIN,anthropic.auth0.com",
+        "DOMAIN,anthropic.com.cdn.cloudflare.net",
         "DOMAIN,servd-anthropic-website.b-cdn.net",
         "IP-CIDR,160.79.104.0/21,no-resolve",
         "IP-CIDR,153.61.208.0/20,no-resolve",
+        "IP-ASN,399358,no-resolve",
     ]
     claude_rules = claude_extra + claude_up
     claude_domains = domain_set_from_rules(claude_rules)
@@ -1058,7 +1105,7 @@ def build_all() -> None:
                 continue
             if (rtype, val) in CHINA_MAX_EXCLUDE_EXACT:
                 continue
-            if matches_any_domain(val, ALL_PROXY_OVERRIDES):
+            if matches_any_domain(val, ALL_PROXY_OVERRIDES | EXTRA_PCDN_DOMAINS):
                 continue
             direct_rules.append(r)
     write_list(RULES_DIR / "ChinaMax.list", "China Core Direct (Cleaned)", direct_rules, strip_ip_cidr=False)
